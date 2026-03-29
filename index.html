@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>轻节奏减重记录 V1</title>
+    <!-- 引入 Chart.js 用于图表 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- 引入 Font Awesome 图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #7ed321;
+            --accent-color: #f5a623;
+            --danger-color: #ff4d4f;
+            --bg-color: #f0f4f8;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-light: #666666;
+            --border-radius: 12px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        header h1 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: var(--text-light);
+            font-size: 0.9rem;
+        }
+
+        /* 卡片布局 */
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            color: var(--primary-color);
+        }
+
+        .card-title i {
+            margin-right: 10px;
+        }
+
+        /* 表单样式 */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .row .form-group {
+            flex: 1;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.1s;
+            text-align: center;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #357abd;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        /* 饮食/运动列表 */
+        .list-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .remove-btn {
+            color: var(--danger-color);
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* 数据展示 */
+        .highlight-box {
+            background: #eef6ff;
+            border-left: 4px solid var(--primary-color);
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .stat-card {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: var(--text-light);
+        }
+
+        /* 警告框 */
+        .warning {
+            background: #fff2f0;
+            border: 1px solid #ffccc7;
+            color: var(--danger-color);
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+            font-size: 0.9rem;
+            align-items: center;
+        }
+
+        .warning i {
+            margin-right: 8px;
+        }
+
+        /* 健身建议 */
+        .guidance-box {
+            background: #f6ffed;
+            border: 1px solid #b7eb8f;
+            color: #389e0d;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .guidance-box h4 {
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        /* 图表容器 */
+        .chart-container {
+            height: 300px;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        /* 隐藏类 */
+        .hidden {
+            display: none;
+        }
+
+        /* 选项卡导航 */
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background: #ddd;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .tab.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* 弹窗样式 */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .container {
+                padding: 10px;
+            }
+            .row {
+                flex-direction: column;
+                gap: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1><i class="fas fa-heartbeat"></i> 轻节奏减重</h1>
+        <p>科学记录，从容变美 (V1)</p>
+    </header>
+
+    <!-- 选项卡导航 -->
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('record')">今日记录</div>
+        <div class="tab" onclick="switchTab('history')">趋势历史</div>
+        <div class="tab" onclick="switchTab('profile')">个人档案</div>
+    </div>
+
+    <!-- 记录模块 -->
+    <div id="record-section">
+        <!-- 实测体重记录 -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-weight"></i> 今早实测体重</div>
+            <div class="row">
+                <div class="form-group" style="flex: 2;">
+                    <input type="number" id="actual-weight" step="0.1" placeholder="输入今早体重 (kg)">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <button class="btn btn-primary" onclick="recordActualWeight()">保存</button>
+                </div>
+            </div>
+            <p style="font-size: 0.8rem; color: var(--text-light);">* 用于纠偏和趋势记录</p>
+        </div>
+
+        <!-- 饮食记录 -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-utensils"></i> 饮食记录</div>
+            <div class="form-group">
+                <label>快速添加常用饮食</label>
+                <select id="food-db" onchange="addFromDB()">
+                    <option value="">-- 请选择 --</option>
+                    <!-- JS 动态填充 -->
+                </select>
+            </div>
+            <div style="text-align: center; margin: 10px 0; color: #ccc;">或</div>
+            <div class="row">
+                <div class="form-group" style="flex: 2;">
+                    <input type="text" id="custom-food-name" placeholder="食物名称">
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <input type="number" id="custom-food-cal" placeholder="千卡">
+                </div>
+            </div>
+            <button class="btn btn-outline" onclick="addCustomFood()">添加自定义</button>
+            
+            <div id="food-list" style="margin-top: 15px;">
+                <!-- 动态列表 -->
+            </div>
+            <div class="highlight-box">
+                今日累计摄入：<span id="total-intake" style="font-weight: bold; font-size: 1.2rem;">0</span> kcal
+            </div>
+            <div id="intake-warning" class="warning"><i class="fas fa-exclamation-triangle"></i> 摄入热量过低，存在营养不良风险！</div>
+        </div>
+
+        <!-- 水分与运动 -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-running"></i> 行为记录</div>
+            <div class="form-group">
+                <label>今日饮水量 (升)</label>
+                <input type="number" id="water-intake" step="0.1" value="1.8">
+            </div>
+            <div class="form-group">
+                <label>今日步数</label>
+                <input type="number" id="steps-count" value="6000">
+            </div>
+            <hr style="margin: 15px 0; border: none; border-top: 1px solid #eee;">
+            <label>额外运动</label>
+            <div class="row">
+                <div class="form-group" style="flex: 2;">
+                    <select id="exercise-db">
+                        <option value="">-- 选择运动类型 --</option>
+                        <!-- JS 动态填充 -->
+                    </select>
+                </div>
+                <div class="form-group" style="flex: 1;">
+                    <input type="number" id="exercise-duration" placeholder="分钟">
+                </div>
+            </div>
+            <button class="btn btn-outline" onclick="addExercise()">添加运动</button>
+            <div id="exercise-list" style="margin-top: 10px;"></div>
+        </div>
+
+        <!-- 预测与建议 -->
+        <div class="card">
+            <div class="card-title"><i class="fas fa-chart-line"></i> 代谢分析与预测</div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">基础代谢 (BMR)</div>
+                    <div class="stat-value" id="bmr-val">-</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">总消耗 (TDEE)</div>
+                    <div class="stat-value" id="tdee-val">-</div>
+                </div>
+            </div>
+            <div class="highlight-box" style="background: #fffbe6; border-color: var(--accent-color);">
+                <div style="font-size: 0.9rem;">次日体重预测：</div>
+                <div style="font-size: 1.5rem; font-weight: bold; color: var(--accent-color);">
+                    <span id="predicted-weight">-</span> kg
+                </div>
+                <p id="prediction-diff" style="font-size: 0.8rem; color: var(--text-light);"></p>
+            </div>
+
+            <div id="fitness-guidance" class="guidance-box hidden">
+                <h4><i class="fas fa-lightbulb"></i> 明日健身建议</h4>
+                <div id="guidance-content"></div>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <button class="btn btn-secondary" onclick="calculateEverything()">保存今日数据并获取建议</button>
+            </div>
+            <div id="save-success" class="guidance-box hidden" style="background: #e6f7ff; border-color: #91d5ff; color: #0050b3; margin-top: 10px; text-align: center; padding: 10px;">
+                <i class="fas fa-check-circle"></i> 数据已保存，明天继续加油！
+            </div>
+        </div>
+    </div>
+
+    <!-- 趋势历史模块 -->
+    <div id="history-section" class="hidden">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-history"></i> 体重趋势</div>
+            <div class="chart-container">
+                <canvas id="weightChart"></canvas>
+            </div>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-outline" onclick="clearHistory()" style="color: var(--danger-color); border-color: var(--danger-color);">清空历史记录</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 个人档案模块 -->
+    <div id="profile-section" class="hidden">
+        <div class="card">
+            <div class="card-title"><i class="fas fa-user-circle"></i> 基本信息</div>
+            <div class="row">
+                <div class="form-group">
+                    <label>性别</label>
+                    <select id="profile-gender">
+                        <option value="male">男</option>
+                        <option value="female">女</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>年龄</label>
+                    <input type="number" id="profile-age" value="25">
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>身高 (cm)</label>
+                    <input type="number" id="profile-height" value="170">
+                </div>
+                <div class="form-group">
+                    <label>初始体重 (kg)</label>
+                    <input type="number" id="profile-weight" value="65">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>日常活动基线</label>
+                <select id="profile-activity">
+                    <option value="1.2">久坐为主 (BMR × 1.2)</option>
+                    <option value="1.375">轻度活跃 (BMR × 1.375)</option>
+                    <option value="1.55">中度活跃 (BMR × 1.55)</option>
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="saveProfile()">保存档案</button>
+        </div>
+
+        <div class="card">
+            <div class="card-title"><i class="fas fa-bullseye"></i> 减重目标</div>
+            <div class="row">
+                <div class="form-group">
+                    <label>目标体重 (kg)</label>
+                    <input type="number" id="target-weight" value="60">
+                </div>
+            </div>
+            <div class="row">
+                <div class="form-group">
+                    <label>腰围 (cm - 可选)</label>
+                    <input type="number" id="profile-waist" placeholder="如：70">
+                </div>
+                <div class="form-group">
+                    <label>臀围 (cm - 可选)</label>
+                    <input type="number" id="profile-hip" placeholder="如：90">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>重点关注部位</label>
+                <input type="text" id="focus-area" placeholder="如：瘦腿、瘦腹、直角肩">
+            </div>
+            <div id="bmi-info" class="highlight-box">
+                当前 BMI: <span id="current-bmi">-</span> | 目标 BMI: <span id="target-bmi">-</span>
+                <p id="bmi-advice" style="font-size: 0.8rem; margin-top: 5px;"></p>
+            </div>
+            <div id="health-warning" class="warning"><i class="fas fa-exclamation-circle"></i> 目标体重设置可能不健康，请咨询专业人士。</div>
+            <button class="btn btn-primary" style="margin-top: 15px;" onclick="saveGoals()">保存目标</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // --- 核心配置与数据库 ---
+    const FOOD_DATABASE = [
+        // 主食类
+        { name: '米饭 (1小碗)', cal: 230, unit: '约150g' },
+        { name: '馒头 (1个)', cal: 220, unit: '100g' },
+        { name: '白粥 (1碗)', cal: 90, unit: '250g' },
+        { name: '全麦面包 (2片)', cal: 150, unit: '60g' },
+        { name: '红薯 (1个)', cal: 120, unit: '100g' },
+        { name: '玉米 (1根)', cal: 180, unit: '中等大小' },
+        { name: '牛肉面 (1碗)', cal: 550, unit: '标准碗' },
+        { name: '水饺 (10个)', cal: 420, unit: '猪肉大葱' },
+        { name: '馄饨 (1碗)', cal: 350, unit: '约15个' },
+        { name: '蛋炒饭 (1盘)', cal: 600, unit: '约300g' },
+        // 肉蛋奶
+        { name: '水煮蛋 (1个)', cal: 78, unit: '50g' },
+        { name: '鸡胸肉 (1块)', cal: 165, unit: '100g/煎' },
+        { name: '红烧肉 (1份)', cal: 480, unit: '100g' },
+        { name: '青椒炒肉 (1盘)', cal: 320, unit: '中盘' },
+        { name: '清蒸鱼 (1份)', cal: 150, unit: '150g' },
+        { name: '宫保鸡丁 (1盘)', cal: 450, unit: '中盘' },
+        { name: '牛奶 (1杯)', cal: 120, unit: '250ml' },
+        { name: '无糖酸奶 (1杯)', cal: 80, unit: '100g' },
+        { name: '麻婆豆腐 (1份)', cal: 200, unit: '150g' },
+        // 蔬果
+        { name: '炒青菜 (1盘)', cal: 80, unit: '清炒/少油' },
+        { name: '番茄炒蛋 (1盘)', cal: 200, unit: '标准份' },
+        { name: '手撕包菜 (1盘)', cal: 150, unit: '少油' },
+        { name: '苹果 (1个)', cal: 95, unit: '中等大小' },
+        { name: '香蕉 (1根)', cal: 105, unit: '100g' },
+        { name: '西瓜 (1盘)', cal: 60, unit: '200g' },
+        { name: '蓝莓 (1盒)', cal: 50, unit: '125g' },
+        // 快餐零食
+        { name: '火锅 (估算)', cal: 800, unit: '人均1餐' },
+        { name: '麻辣烫 (估算)', cal: 600, unit: '正常量' },
+        { name: '汉堡 (1个)', cal: 500, unit: '普通尺寸' },
+        { name: '披萨 (1块)', cal: 250, unit: '1/8切' },
+        { name: '炸鸡腿 (1只)', cal: 280, unit: '100g' },
+        { name: '可乐 (330ml)', cal: 140, unit: '1听' },
+        { name: '奶茶 (500ml)', cal: 400, unit: '正常糖' },
+        { name: '坚果 (1小把)', cal: 160, unit: '30g' },
+        { name: '巧克力 (1小块)', cal: 100, unit: '20g' }
+    ];
+
+    const EXERCISE_DATABASE = [
+        { name: '散步', met: 2.0 },
+        { name: '快走', met: 3.5 },
+        { name: '慢跑', met: 7.0 },
+        { name: '快跑', met: 10.0 },
+        { name: '骑行 (休闲)', met: 4.0 },
+        { name: '骑行 (高强度)', met: 8.0 },
+        { name: '游泳 (普通)', met: 6.0 },
+        { name: '游泳 (竞速)', met: 10.0 },
+        { name: '瑜伽/拉伸', met: 3.0 },
+        { name: '普拉提', met: 3.5 },
+        { name: '力量训练', met: 6.0 },
+        { name: '跳绳 (慢速)', met: 8.0 },
+        { name: '跳绳 (快速)', met: 12.0 },
+        { name: '篮球', met: 8.0 },
+        { name: '羽毛球', met: 4.5 },
+        { name: '乒乓球', met: 4.0 },
+        { name: '网球', met: 7.0 },
+        { name: '有氧操/舞蹈', met: 6.5 },
+        { name: 'HIIT', met: 12.0 },
+        { name: '爬楼梯', met: 8.0 },
+        { name: '家务劳动', met: 3.0 }
+    ];
+
+    // --- 状态管理 ---
+    let state = {
+        profile: {
+            gender: 'female',
+            age: 25,
+            height: 165,
+            weight: 60,
+            activity: 1.2
+        },
+        goals: {
+            targetWeight: 55,
+            focusArea: '',
+            waist: null,
+            hip: null
+        },
+        dailyLog: {
+            date: new Date().toLocaleDateString(),
+            foods: [],
+            water: 1.8,
+            steps: 6000,
+            extraExercises: [],
+            actualWeight: null
+        },
+        history: [] // [{date, weight}]
+    };
+
+    let weightChart = null;
+
+    // --- 初始化 ---
+    window.onload = () => {
+        loadFromStorage();
+        initDatabaseSelects();
+        updateUI();
+        initChart();
+    };
+
+    function initDatabaseSelects() {
+        // 初始化食物下拉
+        const foodSelect = document.getElementById('food-db');
+        FOOD_DATABASE.forEach((food, index) => {
+            const opt = document.createElement('option');
+            opt.value = index;
+            opt.textContent = `${food.name} - ${food.cal}kcal (${food.unit})`;
+            foodSelect.appendChild(opt);
+        });
+
+        // 初始化运动下拉
+        const exerciseSelect = document.getElementById('exercise-db');
+        EXERCISE_DATABASE.forEach((ex, index) => {
+            const opt = document.createElement('option');
+            opt.value = index;
+            opt.textContent = `${ex.name} (MET ${ex.met})`;
+            exerciseSelect.appendChild(opt);
+        });
+    }
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        const tabEl = document.querySelector(`.tab[onclick*="${tabId}"]`);
+        if(tabEl) tabEl.classList.add('active');
+        
+        ['record-section', 'history-section', 'profile-section'].forEach(id => {
+            document.getElementById(id).classList.add('hidden');
+        });
+        document.getElementById(`${tabId}-section`).classList.remove('hidden');
+
+        if(tabId === 'history' && weightChart) {
+            setTimeout(() => weightChart.update(), 100);
+        }
+    }
+
+    // --- 数据持久化 ---
+    function saveToStorage() {
+        localStorage.setItem('slimming_app_data', JSON.stringify(state));
+    }
+
+    function loadFromStorage() {
+        const saved = localStorage.getItem('slimming_app_data');
+        if (saved) {
+            const parsed = JSON.parse(saved);
+            const today = new Date().toLocaleDateString();
+            if (parsed.dailyLog.date !== today) {
+                parsed.dailyLog = {
+                    date: today,
+                    foods: [],
+                    water: 1.8,
+                    steps: 6000,
+                    extraExercises: [],
+                    actualWeight: null
+                };
+            }
+            state = parsed;
+            
+            // 填充表单
+            document.getElementById('profile-gender').value = state.profile.gender || 'female';
+            document.getElementById('profile-age').value = state.profile.age || 25;
+            document.getElementById('profile-height').value = state.profile.height || 165;
+            document.getElementById('profile-weight').value = state.profile.weight || 60;
+            document.getElementById('profile-activity').value = state.profile.activity || 1.2;
+            
+            document.getElementById('target-weight').value = state.goals.targetWeight || 55;
+            document.getElementById('focus-area').value = state.goals.focusArea || '';
+            document.getElementById('profile-waist').value = state.goals.waist || '';
+            document.getElementById('profile-hip').value = state.goals.hip || '';
+
+            document.getElementById('water-intake').value = state.dailyLog.water;
+            document.getElementById('steps-count').value = state.dailyLog.steps;
+        }
+    }
+
+    // --- 核心逻辑 ---
+
+    function saveProfile() {
+        state.profile = {
+            gender: document.getElementById('profile-gender').value,
+            age: parseInt(document.getElementById('profile-age').value),
+            height: parseFloat(document.getElementById('profile-height').value),
+            weight: parseFloat(document.getElementById('profile-weight').value),
+            activity: parseFloat(document.getElementById('profile-activity').value)
+        };
+        saveToStorage();
+        updateUI();
+        alert('个人档案已保存');
+    }
+
+    function saveGoals() {
+        state.goals.targetWeight = parseFloat(document.getElementById('target-weight').value);
+        state.goals.focusArea = document.getElementById('focus-area').value;
+        state.goals.waist = parseFloat(document.getElementById('profile-waist').value) || null;
+        state.goals.hip = parseFloat(document.getElementById('profile-hip').value) || null;
+        saveToStorage();
+        updateUI();
+        alert('减重目标已保存');
+    }
+
+    function recordActualWeight() {
+        const val = parseFloat(document.getElementById('actual-weight').value);
+        if (!val) return alert('请输入有效体重');
+        
+        state.dailyLog.actualWeight = val;
+        state.profile.weight = val;
+
+        const today = new Date().toLocaleDateString();
+        const existingIdx = state.history.findIndex(h => h.date === today);
+        if (existingIdx > -1) {
+            state.history[existingIdx].weight = val;
+        } else {
+            state.history.push({ date: today, weight: val });
+        }
+        
+        state.history.sort((a,b) => new Date(a.date) - new Date(b.date));
+        
+        saveToStorage();
+        updateUI();
+        updateChart();
+        alert('实测体重已记录');
+    }
+
+    function addFromDB() {
+        const idx = document.getElementById('food-db').value;
+        if (idx === "") return;
+        const food = FOOD_DATABASE[idx];
+        state.dailyLog.foods.push({ name: food.name, cal: food.cal });
+        renderFoodList();
+        saveToStorage();
+    }
+
+    function addCustomFood() {
+        const name = document.getElementById('custom-food-name').value || '自定义食物';
+        const cal = parseInt(document.getElementById('custom-food-cal').value);
+        if (!cal) return alert('请输入热量');
+        state.dailyLog.foods.push({ name, cal });
+        renderFoodList();
+        document.getElementById('custom-food-name').value = '';
+        document.getElementById('custom-food-cal').value = '';
+        saveToStorage();
+    }
+
+    function removeFood(idx) {
+        state.dailyLog.foods.splice(idx, 1);
+        renderFoodList();
+        saveToStorage();
+    }
+
+    function renderFoodList() {
+        const list = document.getElementById('food-list');
+        const totalSpan = document.getElementById('total-intake');
+        list.innerHTML = '';
+        let total = 0;
+        state.dailyLog.foods.forEach((food, i) => {
+            total += food.cal;
+            list.innerHTML += `
+                <div class="list-item">
+                    <span>${food.name} (${food.cal} kcal)</span>
+                    <i class="fas fa-times-circle remove-btn" onclick="removeFood(${i})"></i>
+                </div>
+            `;
+        });
+        totalSpan.textContent = total;
+        
+        const bmr = calculateBMR();
+        const warning = document.getElementById('intake-warning');
+        if (total > 0 && (total < 800 || total < bmr * 0.6)) {
+            warning.style.display = 'flex';
+        } else {
+            warning.style.display = 'none';
+        }
+    }
+
+    function addExercise() {
+        const idx = document.getElementById('exercise-db').value;
+        const duration = parseInt(document.getElementById('exercise-duration').value);
+        if (idx === "") return alert('请选择运动类型');
+        if (!duration) return alert('请输入运动时长');
+        
+        const exTemplate = EXERCISE_DATABASE[idx];
+        state.dailyLog.extraExercises.push({ 
+            name: exTemplate.name, 
+            met: exTemplate.met, 
+            duration: duration 
+        });
+        renderExerciseList();
+        document.getElementById('exercise-duration').value = '';
+        saveToStorage();
+    }
+
+    function removeExercise(idx) {
+        state.dailyLog.extraExercises.splice(idx, 1);
+        renderExerciseList();
+        saveToStorage();
+    }
+
+    function renderExerciseList() {
+        const list = document.getElementById('exercise-list');
+        list.innerHTML = '';
+        state.dailyLog.extraExercises.forEach((ex, i) => {
+            list.innerHTML += `
+                <div class="list-item">
+                    <span>${ex.name} - ${ex.duration}分钟 (MET ${ex.met})</span>
+                    <i class="fas fa-times-circle remove-btn" onclick="removeExercise(${i})"></i>
+                </div>
+            `;
+        });
+    }
+
+    // --- 计算核心 ---
+
+    function calculateBMR() {
+        const p = state.profile;
+        if (p.gender === 'male') {
+            return 10 * p.weight + 6.25 * p.height - 5 * p.age + 5;
+        } else {
+            return 10 * p.weight + 6.25 * p.height - 5 * p.age - 161;
+        }
+    }
+
+    function calculateTDEE() {
+        const bmr = calculateBMR();
+        const water = parseFloat(document.getElementById('water-intake').value);
+        const steps = parseInt(document.getElementById('steps-count').value);
+        
+        let stepsBonus = Math.min((steps / 2000) * 0.03, 0.25);
+        let waterBonus = (water >= 2) ? 0.02 : (water >= 1.2 ? 0.01 : 0);
+
+        const baseActivity = state.profile.activity;
+        const totalMultiplier = baseActivity + stepsBonus + waterBonus;
+        const baseConsumption = bmr * totalMultiplier;
+        
+        let extraConsumption = 0;
+        state.dailyLog.extraExercises.forEach(ex => {
+            extraConsumption += ex.met * state.profile.weight * (ex.duration / 60);
+        });
+
+        return baseConsumption + extraConsumption;
+    }
+
+    function calculateEverything() {
+        const bmr = calculateBMR();
+        const tdee = calculateTDEE();
+        const intake = state.dailyLog.foods.reduce((sum, f) => sum + f.cal, 0);
+        
+        document.getElementById('bmr-val').textContent = Math.round(bmr);
+        document.getElementById('tdee-val').textContent = Math.round(tdee);
+
+        const diffKcal = intake - tdee;
+        const weightChange = diffKcal / 7700;
+        const currentWeight = state.dailyLog.actualWeight || state.profile.weight;
+        const predicted = currentWeight + weightChange;
+        
+        document.getElementById('predicted-weight').textContent = predicted.toFixed(2);
+        
+        const diffText = weightChange >= 0 ? 
+            `预计增长 ${Math.abs(weightChange).toFixed(3)} kg` : 
+            `预计减轻 ${Math.abs(weightChange).toFixed(3)} kg`;
+        
+        let motivation = "";
+        if (weightChange < -0.05) motivation = "✨ 做的不错！保持这个节奏，你正在稳步走向目标。";
+        else if (weightChange <= 0.05) motivation = "⚖️ 摄入与消耗平衡，维持现状中。";
+        else motivation = "🍎 今天吃得有点多哦，明天多动动或少吃点就能拉回来！加油！";
+        
+        document.getElementById('prediction-diff').innerHTML = `${diffText}<br><span style="color: var(--primary-color); font-weight: 500;">${motivation}</span>`;
+
+        generateGuidance(tdee - bmr);
+        state.dailyLog.water = parseFloat(document.getElementById('water-intake').value);
+        state.dailyLog.steps = parseInt(document.getElementById('steps-count').value);
+        saveToStorage();
+        
+        const successBox = document.getElementById('save-success');
+        successBox.classList.remove('hidden');
+        setTimeout(() => successBox.classList.add('hidden'), 3000);
+    }
+
+    function generateGuidance(extraBurn) {
+        const steps = parseInt(document.getElementById('steps-count').value);
+        const focus = state.goals.focusArea || "全身";
+        let advice = "";
+
+        if (extraBurn < 150 && steps < 6000) {
+            advice = "今日活动量偏低。建议明天进行 30 分钟有氧快走，并加入核心激活训练（如平板支撑）。";
+        } else if (extraBurn > 300) {
+            advice = "今日表现很棒！明天建议以拉伸恢复为主，防止肌肉疲劳。";
+        } else {
+            advice = "活动量适中。明天建议继续保持，可加入针对性训练。";
+        }
+
+        if (focus) {
+            advice += `<br><br><strong>针对【${focus}】的专项建议：</strong><br>`;
+            if (focus.includes('腿')) advice += "深蹲 3 组，每组 15 次；靠墙静蹲 1 分钟。";
+            else if (focus.includes('腹') || focus.includes('腰')) advice += "卷腹 3 组；俄罗斯转体 40 秒。";
+            else if (focus.includes('背') || focus.includes('肩')) advice += "哑铃/水瓶划船 3 组；YTWL 操。";
+            else advice += "建议加入 20 分钟全身自重训练（波比跳、开合跳等）。";
+        }
+
+        document.getElementById('guidance-content').innerHTML = advice;
+        document.getElementById('fitness-guidance').classList.remove('hidden');
+    }
+
+    function updateUI() {
+        const p = state.profile;
+        const g = state.goals;
+        const currentBMI = p.weight / ((p.height/100)**2);
+        const targetBMI = g.targetWeight / ((p.height/100)**2);
+        
+        document.getElementById('current-bmi').textContent = currentBMI.toFixed(1);
+        document.getElementById('target-bmi').textContent = targetBMI.toFixed(1);
+
+        const healthWarning = document.getElementById('health-warning');
+        const advice = document.getElementById('bmi-advice');
+        
+        if (targetBMI < 18.5 || targetBMI > 28) healthWarning.style.display = 'flex';
+        else healthWarning.style.display = 'none';
+
+        if (targetBMI < 18.5) advice.innerHTML = "💡 提示：目标 BMI 略低于健康范围。建议以塑形为主。";
+        else if (targetBMI > 24) advice.innerHTML = "💡 提示：你的目标很务实！建议每周减重 0.5~1kg。";
+        else advice.innerHTML = "✅ 这是一个非常健康且科学的目标！";
+
+        renderFoodList();
+        renderExerciseList();
+    }
+
+    function initChart() {
+        const ctx = document.getElementById('weightChart').getContext('2d');
+        weightChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: state.history.map(h => h.date),
+                datasets: [{
+                    label: '实测体重 (kg)',
+                    data: state.history.map(h => h.weight),
+                    borderColor: '#4a90e2',
+                    backgroundColor: 'rgba(74, 144, 226, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { y: { beginAtZero: false } }
+            }
+        });
+    }
+
+    function updateChart() {
+        if (!weightChart) return;
+        weightChart.data.labels = state.history.map(h => h.date);
+        weightChart.data.datasets[0].data = state.history.map(h => h.weight);
+        weightChart.update();
+    }
+
+    function clearHistory() {
+        if(confirm('确定要清空所有历史数据吗？')) {
+            state.history = [];
+            saveToStorage();
+            updateChart();
+            alert('历史数据已清空');
+        }
+    }
+</script>
+
+</body>
+</html>
